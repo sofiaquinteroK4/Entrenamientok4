@@ -23,8 +23,13 @@ if(NOT ENABLE_SANITIZERS)
   find_program(LEAKS_EXECUTABLE leaks)
 
   if(VALGRIND_EXECUTABLE)
+    # By default valgrind replaces operator new[]/delete[] everywhere,
+    # including the ones alloc_counter.hpp defines in the test executable,
+    # so the counter would never run. `nouserintercepts` makes valgrind
+    # intercept only the system libraries' allocation functions.
     set(memcheck_command ${VALGRIND_EXECUTABLE} --leak-check=full
-                         --error-exitcode=1 --quiet)
+                         --error-exitcode=1 --quiet
+                         --soname-synonyms=somalloc=nouserintercepts)
   elseif(APPLE AND LEAKS_EXECUTABLE)
     set(memcheck_command ${LEAKS_EXECUTABLE} --atExit --)
   endif()

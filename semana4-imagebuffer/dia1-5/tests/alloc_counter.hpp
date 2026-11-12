@@ -3,11 +3,17 @@
 // Counts live heap arrays, so a test can assert that every new[] had
 // its matching delete[].
 //
-// Why: `leaks` (macOS) and valgrind scan memory conservatively. A stale
-// copy of a pointer left on the stack makes a leaked block look
-// "still reachable", so a move assignment that overwrites data_ without
-// freeing the old block can slip past them. Counting allocations is
-// exact and works the same on every platform and build.
+// Why: on macOS, `leaks` scans memory conservatively (a stale copy of a
+// pointer left on the stack makes a leaked block look "still reachable")
+// and Apple's ASan has no LeakSanitizer, so a move assignment that
+// overwrites data_ without freeing the old block slipped past both there.
+// On Linux, valgrind and LeakSanitizer do catch it. The counter is still
+// useful everywhere: it's exact, and it flags the leak right away in the
+// specific test instead of at exit.
+//
+// Under valgrind, run with --soname-synonyms=somalloc=nouserintercepts,
+// or valgrind replaces these operators with its own and the counter
+// stays at 0 (see tests/CMakeLists.txt).
 //
 // It works by replacing the global array operator new[]/delete[], which
 // is what ImageBuffer uses. The replacements are real (non-inline)

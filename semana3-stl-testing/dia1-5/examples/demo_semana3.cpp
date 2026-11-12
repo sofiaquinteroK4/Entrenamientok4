@@ -63,9 +63,14 @@ void demo_max_element(const Buffer& numbers) {
     std::cout << "  manual loop     : " << manual << "\n";
 
     // Returns an iterator, not a value: on an empty range it returns
-    // end() instead of reading out of bounds like the loop above would.
+    // end() (the loop above would throw from at(0) instead).
+    // Dereferencing end() is UB, so always check before using *it.
     auto it = std::max_element(numbers.begin(), numbers.end());
-    std::cout << "  std::max_element: " << *it << "\n";
+    if (it != numbers.end()) {
+        std::cout << "  std::max_element: " << *it << "\n";
+    } else {
+        std::cout << "  std::max_element: (empty range)\n";
+    }
 }
 
 void demo_count_if(const Buffer& numbers) {

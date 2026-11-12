@@ -133,13 +133,21 @@ Three layers, each catching what the others can miss:
    executable and the demo are run again under valgrind if it's
    installed (Linux), or under macOS's `leaks --atExit` otherwise. They
    are skipped in the ASan build, because ASan replaces
-   `malloc`/`free`.
+   `malloc`/`free`. valgrind runs with
+   `--soname-synonyms=somalloc=nouserintercepts`: without it, valgrind
+   replaces the counter's `operator new[]`/`delete[]` with its own, the
+   counter stays at 0, and its checks pass without testing anything (or
+   fail, like `live_before - 1` wrapping around).
 
-Why the counter is needed: `leaks` and valgrind are *conservative*. A
+Why the counter is needed: **on macOS**, `leaks` is *conservative* (a
 stale copy of a pointer left on the stack makes a leaked block look
-reachable. When checking the tests (below), a move assignment that
-overwrote `data_` without freeing it slipped past both `leaks` and
-ASan, and only the counter caught it.
+reachable) and Apple's ASan has no LeakSanitizer. When checking the
+tests (below) on macOS, a move assignment that overwrote `data_`
+without freeing it slipped past both `leaks` and ASan, and only the
+counter caught it. On Linux, valgrind ("definitely lost") and
+LeakSanitizer do catch that bug. The counter is still worth keeping on
+every platform: it's exact and it flags the leak right away, in the
+specific test that caused it.
 
 ### How we know the tests are useful
 
@@ -182,9 +190,10 @@ Only the leak checks: `ctest --test-dir build -L memcheck`.
 
 - [x] Compiles with no warnings with `-Wall -Wextra -Wpedantic -Wshadow
       -Wconversion` (now the default for the whole repo) and with
-      `-Werror`.
+      `-Werror` — verified with Apple Clang (macOS) and GCC 13 (Linux).
 - [x] `ctest` green in the normal build (including memcheck) and with
-      ASan + UBSan.
+      ASan + UBSan — memcheck verified with `leaks` on macOS and with
+      valgrind on Linux.
 - [x] Constructor independent of member declaration order.
 - [x] `[[nodiscard]]` on getters and `at()`; `noexcept` on everything
       that can't throw, and on moves.

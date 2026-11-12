@@ -72,13 +72,18 @@ void self_move_assignment_keeps_the_image() {
     image.fill(12);
     const ImageBuffer::value_type* block = image.data();
 
-#if defined(__clang__)
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wself-move"
+// -Wself-move exists in Clang and in GCC 13+ (older GCC would warn about
+// an unknown option). `#pragma GCC diagnostic` is understood by both.
+#if defined(__clang__) || (defined(__GNUC__) && __GNUC__ >= 13)
+#define SELF_MOVE_PRAGMAS 1
+#endif
+#ifdef SELF_MOVE_PRAGMAS
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wself-move"
 #endif
     image = std::move(image);
-#if defined(__clang__)
-#pragma clang diagnostic pop
+#ifdef SELF_MOVE_PRAGMAS
+#pragma GCC diagnostic pop
 #endif
 
     CHECK(image.data() == block);

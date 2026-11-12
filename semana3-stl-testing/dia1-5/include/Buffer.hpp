@@ -100,7 +100,7 @@ public:
     }
 
     // Sets every element to `value`. Replaces a manual indexed loop.
-    void fill(int value) { std::fill(begin(), end(), value); }
+    void fill(int value) noexcept { std::fill(begin(), end(), value); }
 
     [[nodiscard]] std::size_t size() const noexcept { return size_; }
     [[nodiscard]] bool empty() const noexcept { return size_ == 0; }
@@ -117,10 +117,10 @@ private:
 // Two buffers are equal if they have the same size and the same
 // elements, not the same address. The four-iterator overload of
 // std::equal already returns false when the lengths differ.
-inline bool operator==(const Buffer& a, const Buffer& b) {
+[[nodiscard]] inline bool operator==(const Buffer& a, const Buffer& b) {
     return std::equal(a.begin(), a.end(), b.begin(), b.end());
 }
 
-inline bool operator!=(const Buffer& a, const Buffer& b) {
+[[nodiscard]] inline bool operator!=(const Buffer& a, const Buffer& b) {
     return !(a == b);
 }
