@@ -1,3 +1,4 @@
+
 # ImageBuffer — Month 1 Consolidation (Week 4)
 
 `ImageBuffer` is an image held in one contiguous heap block of 8-bit

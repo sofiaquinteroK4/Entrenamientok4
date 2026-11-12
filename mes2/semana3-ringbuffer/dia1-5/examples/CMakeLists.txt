@@ -1,0 +1,3 @@
+add_executable(ringbuffer_demo demo_ringbuffer.cpp)
+target_link_libraries(ringbuffer_demo PRIVATE ringbuffer::ringbuffer)
+ringbuffer_enable_warnings(ringbuffer_demo)

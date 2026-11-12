@@ -24,3 +24,7 @@ add_subdirectory(semana1-raii-smartpointers/dia4-5)
 add_subdirectory(semana2-regla-de-cinco/dia1-5)
 add_subdirectory(semana3-stl-testing/dia1-5)
 add_subdirectory(semana4-imagebuffer/dia1-5)
+
+add_subdirectory(mes2/semana1-templates/dia1-5)
+add_subdirectory(mes2/semana2-cmake/dia1-5)
+add_subdirectory(mes2/semana3-ringbuffer/dia1-5)
