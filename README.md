@@ -1,7 +1,7 @@
 # C++ Training
 
 Exercises from the training plan, organized by week. Month 1 is at the
-root (`semana1-...` to `semana4-...`), Month 2 is under `mes2/`. Starting from Month 1,
+root (`semana1-...` to `semana4-...`), Month 2 is under `mes2/`, Month 3 under `mes3/`. Starting from Month 1,
 CMake + CTest is the only build and test stack: each week exposes a
 header-only library in `include/`, a demo executable in `examples/` (with
 the teaching prints), and real assertion-based tests in `tests/`, with no
@@ -23,6 +23,7 @@ skip it, add `-DSTACKCALC_BUILD_TESTS=OFF`, or use an installed one with
 | `mes2/semana1-templates/dia1-5/` | Month 2, Week 1 | Template fundamentals: function/class templates, deduction, `constexpr`/`auto`; `Stack<T>` tested with several types | Done |
 | `mes2/semana2-cmake/dia1-5/` | Month 2, Week 2 | A standalone CMake project (`stackcalc`): `include/`/`src/`/`tests/`/`examples/`, library targets, GoogleTest via `FetchContent`/`find_package`; `Stack<T>` + an RPN calculator | Done |
 | `mes2/semana3-ringbuffer/dia1-5/` | Month 2, Weeks 3-4 | `RingBuffer<T, N, Policy>`: fixed capacity, wraparound, compile-time overflow policy (reject / overwrite oldest). Week 4 (Month 2 consolidation): overflow/underflow and typed tests, hand-written copy/move after the tests found 3 bugs, install + `find_package`; 140 CTest tests. Its README closes Month 2 | Done |
+| `mes3/semana1-concurrencia/dia1-5/` | Month 3, Week 1 | Concurrency fundamentals: `std::thread`, `std::mutex` (`lock_guard`/`unique_lock`, deadlocks), `std::condition_variable` (spurious wakeups); `BlockingQueue<T>` for producer-consumer, 1→1 then N→M with validation; checked under ThreadSanitizer | Done |
 
 ## Build and test (whole repo)
 
@@ -49,6 +50,19 @@ Catches invalid memory accesses such as double free, use-after-free and
 out-of-bounds (ASan) and undefined behavior (UBSan), with no external
 dependencies. On Linux, ASan also includes LeakSanitizer, so leaks are
 reported too.
+
+### With ThreadSanitizer (Month 3)
+
+```bash
+cmake -S . -B build-tsan -DENABLE_TSAN=ON
+cmake --build build-tsan -j
+ctest --test-dir build-tsan -L mes3-semana1 --output-on-failure
+```
+
+Reports data races and lock-order inversions as they happen, even when
+the result happens to be right. It can't be combined with
+`ENABLE_SANITIZERS` (ASan), so it uses its own build directory. See the
+[Month 3, Week 1 README](mes3/semana1-concurrencia/dia1-5/README.md).
 
 ### Checking for leaks on macOS
 
@@ -90,6 +104,11 @@ where it applies), unlike the library and the tests:
 ./build/mes2/semana2-cmake/dia1-5/examples/stackcalc_demo_stack
 ./build/mes2/semana2-cmake/dia1-5/examples/stackcalc_demo_rpn "3 4 + 2 *"
 ./build/mes2/semana3-ringbuffer/dia1-5/examples/ringbuffer_demo
+./build/mes3/semana1-concurrencia/dia1-5/demo_dia1_thread
+./build/mes3/semana1-concurrencia/dia1-5/demo_dia2_mutex          # 'race' / 'deadlock' for the broken versions
+./build/mes3/semana1-concurrencia/dia1-5/demo_dia3_condition_variable
+./build/mes3/semana1-concurrencia/dia1-5/demo_productor_consumidor
+./build/mes3/semana1-concurrencia/dia1-5/demo_multi_productor_consumidor
 ```
 
 ## Note on the environment

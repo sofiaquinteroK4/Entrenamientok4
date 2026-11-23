@@ -17,6 +17,18 @@ if(ENABLE_SANITIZERS)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
+# Month 3: ThreadSanitizer finds data races and lock-order inversions
+# (possible deadlocks) at run time. It can't be combined with ASan, so
+# it's a separate option and a separate build directory.
+option(ENABLE_TSAN "Build with -fsanitize=thread" OFF)
+if(ENABLE_TSAN AND ENABLE_SANITIZERS)
+  message(FATAL_ERROR "ENABLE_TSAN and ENABLE_SANITIZERS can't be used together")
+endif()
+if(ENABLE_TSAN)
+  add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=thread)
+endif()
+
 enable_testing()
 
 add_subdirectory(semana1-raii-smartpointers/dia1-3)
@@ -34,3 +46,5 @@ set(RINGBUFFER_BUILD_TESTS ON)
 set(RINGBUFFER_BUILD_EXAMPLES ON)
 set(RINGBUFFER_INSTALL ON)
 add_subdirectory(mes2/semana3-ringbuffer/dia1-5)
+
+add_subdirectory(mes3/semana1-concurrencia/dia1-5)
