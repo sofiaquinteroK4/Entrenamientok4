@@ -11,7 +11,19 @@
 
 include(GoogleTest)
 
-foreach(area basico wraparound overflow tipos)
+# Week 3 wrote basico, wraparound, overflow and tipos (label
+# mes2-semana3); Week 4 added underflow and typed (label mes2-semana4)
+# and more cases to overflow.
+set(week3_areas basico wraparound overflow tipos)
+set(week4_areas underflow typed)
+
+foreach(area ${week3_areas} ${week4_areas})
+  if(area IN_LIST week4_areas)
+    set(week_label mes2-semana4)
+  else()
+    set(week_label mes2-semana3)
+  endif()
+
   add_executable(ringbuffer_test_${area} test_${area}.cpp)
   target_link_libraries(ringbuffer_test_${area} PRIVATE
     ringbuffer::ringbuffer
@@ -30,5 +42,29 @@ foreach(area basico wraparound overflow tipos)
   gtest_discover_tests(ringbuffer_test_${area}
     TEST_PREFIX "ringbuffer.${area}."
     DISCOVERY_MODE PRE_TEST
-    PROPERTIES LABELS mes2-semana3)
+    NO_PRETTY_TYPES   # typed tests: our names ("string_reject"), not the full type
+    PROPERTIES LABELS ${week_label})
 endforeach()
+
+# --- Week 4, Day 3: checks on the library's packaging --------------------
+
+# The header compiles on its own, and every member compiles (an object
+# library: compiled, never linked or run).
+add_library(ringbuffer_header_alone OBJECT header_alone.cpp)
+target_link_libraries(ringbuffer_header_alone PRIVATE ringbuffer::ringbuffer)
+ringbuffer_enable_warnings(ringbuffer_header_alone)
+
+# Install + find_package() from a separate project, as a CTest test.
+if(RINGBUFFER_INSTALL)
+  add_test(NAME ringbuffer.install.FindPackageConsumer
+    COMMAND ${CMAKE_COMMAND}
+      -DRB_BUILD_DIR=${PROJECT_BINARY_DIR}
+      -DRB_CONSUMER_DIR=${CMAKE_CURRENT_SOURCE_DIR}/consumer
+      -DRB_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/consumer-test
+      -DRB_GENERATOR=${CMAKE_GENERATOR}
+      -DRB_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+      -DRB_OSX_SYSROOT=${CMAKE_OSX_SYSROOT}
+      -P ${PROJECT_SOURCE_DIR}/cmake/RunConsumerTest.cmake)
+  set_tests_properties(ringbuffer.install.FindPackageConsumer PROPERTIES
+    LABELS mes2-semana4)
+endif()

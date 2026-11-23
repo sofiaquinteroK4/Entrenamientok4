@@ -146,4 +146,57 @@ TEST(RingBufferTypes, SizeOfGrowsWithNNotWithElements) {
     EXPECT_LT(sizeof(RingBuffer<int, 4>), sizeof(RingBuffer<int, 64>));
 }
 
+// --- Week 4 ----------------------------------------------------------
+
+// Throws on the k-th copy from now, to make a copy fail halfway.
+struct FailsOnNthCopy {
+    static inline int copies_left = -1; // -1: never fail
+    explicit FailsOnNthCopy(int v) : value(v) {}
+    FailsOnNthCopy(const FailsOnNthCopy& other) : value(other.value) {
+        if (copies_left == 0) {
+            throw std::runtime_error("copy failed");
+        }
+        if (copies_left > 0) {
+            --copies_left;
+        }
+    }
+    FailsOnNthCopy(FailsOnNthCopy&&) noexcept = default;
+    FailsOnNthCopy& operator=(const FailsOnNthCopy& other) {
+        FailsOnNthCopy tmp(other); // same failure point as the constructor
+        value = tmp.value;
+        return *this;
+    }
+    FailsOnNthCopy& operator=(FailsOnNthCopy&&) noexcept = default;
+    friend bool operator==(const FailsOnNthCopy& a, const FailsOnNthCopy& b) {
+        return a.value == b.value;
+    }
+    int value;
+};
+
+TEST(RingBufferTypes, CopyAssignmentThatThrowsLeavesTheTargetUnchanged) {
+    // The target has 2 elements, the source 3. The 2nd element copy
+    // throws. The target must still hold its own 2 elements, all
+    // readable (strong guarantee), not a mix of both.
+    FailsOnNthCopy::copies_left = -1;
+    RingBuffer<FailsOnNthCopy, 4> target;
+    (void)target.push(FailsOnNthCopy(1));
+    (void)target.push(FailsOnNthCopy(2));
+    RingBuffer<FailsOnNthCopy, 4> source;
+    (void)source.push(FailsOnNthCopy(-1)); // wraps source, so its slots
+    source.pop();                          // don't line up with target's
+    for (int v = 10; v <= 30; v += 10) {
+        (void)source.push(FailsOnNthCopy(v));
+    }
+    const RingBuffer<FailsOnNthCopy, 4> before = target;
+
+    FailsOnNthCopy::copies_left = 1; // the 1st copy works, the 2nd throws
+    EXPECT_THROW(target = source, std::runtime_error);
+    FailsOnNthCopy::copies_left = -1;
+
+    ASSERT_EQ(target.size(), 2u);
+    EXPECT_TRUE(target == before);
+    EXPECT_EQ(target.front().value, 1);
+    EXPECT_EQ(target.back().value, 2);
+}
+
 } // namespace

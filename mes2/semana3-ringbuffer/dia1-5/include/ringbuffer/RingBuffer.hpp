@@ -34,8 +34,18 @@
 // Storage: std::array<std::optional<T>, N>. Each slot is empty until an
 // element is pushed into it, and pop() really destroys the element
 // (an object owning a file or memory releases it right away). T needs
-// no default constructor. The cost is one bool per slot. The Rule of 0
-// applies: the generated copy/move members are correct.
+// no default constructor. The cost is one bool per slot.
+//
+// Copy and move are written by hand (Week 4). Week 3 used the generated
+// ones (Rule of 0), and Week 4's tests showed three problems with them,
+// because they work slot by slot on the array (see README, Day 5):
+// - a moved-from buffer kept its size, full of moved-from elements;
+// - self-move-assignment emptied every std::string (on libc++), while
+//   size() still said they were there;
+// - a copy assignment that threw halfway left head_/size_ describing
+//   slots that had already been emptied (undefined behavior on access).
+// Now a moved-from buffer is empty, self-assignment is a no-op, and copy
+// assignment has the strong guarantee (if T's move doesn't throw).
 //
 // Error policy, same as Stack<T> (Weeks 1-2): front(), back(), pop() on
 // an empty buffer and at() out of range throw std::out_of_range.
@@ -44,6 +54,7 @@
 #include <cstddef>   // std::size_t
 #include <optional>
 #include <stdexcept> // std::out_of_range
+#include <type_traits>
 #include <utility>   // std::forward, std::move
 
 namespace ringbuffer {
@@ -70,6 +81,46 @@ public:
     using const_reference = const T&;
 
     static constexpr OverflowPolicy policy = Policy;
+
+    RingBuffer() = default;
+    ~RingBuffer() = default;
+
+    // Copies the elements one by one into slots 0, 1, 2...: the copy is
+    // "unwrapped" (head_ == 0), which doesn't change what it compares
+    // equal to. If a copy throws, the slots built so far are destroyed
+    // with the half-built object.
+    RingBuffer(const RingBuffer& other) { append_all_from(other); }
+
+    // Moves the elements one by one (O(size)), then empties `other`: a
+    // moved-from buffer is empty, the single "nothing here" state, like
+    // ImageBuffer in Month 1.
+    RingBuffer(RingBuffer&& other) noexcept(std::is_nothrow_move_constructible_v<T>) {
+        append_all_from(std::move(other));
+        other.clear();
+    }
+
+    // Copy, then move the copy in. If copying throws, *this hasn't been
+    // touched yet (strong guarantee); the move afterwards doesn't throw
+    // when T's move constructor doesn't.
+    RingBuffer& operator=(const RingBuffer& other) {
+        if (this != &other) {
+            RingBuffer copy(other);
+            *this = std::move(copy);
+        }
+        return *this;
+    }
+
+    // The self-move check is required here: without it, clear() would
+    // destroy the elements before they're moved, and `a = std::move(a)`
+    // would empty `a`.
+    RingBuffer& operator=(RingBuffer&& other) noexcept(std::is_nothrow_move_constructible_v<T>) {
+        if (this != &other) {
+            clear();
+            append_all_from(std::move(other));
+            other.clear();
+        }
+        return *this;
+    }
 
     // static and constexpr: the capacity is part of the type, so it's
     // known without an object, at compile time.
@@ -179,6 +230,23 @@ private:
         slots_[advance(head_, size_)].emplace(std::forward<U>(value));
         ++size_;
         return PushResult::stored;
+    }
+
+    // Appends every element of `other`, oldest first, into an empty
+    // *this: copied if `other` is an lvalue, moved if it's an rvalue.
+    // size_ grows after each element, so if one throws, size_ still
+    // counts exactly the slots that hold an element.
+    template <typename Other>
+    void append_all_from(Other&& other) {
+        for (size_type i = 0; i < other.size_; ++i) {
+            auto& element = *other.slots_[advance(other.head_, i)];
+            if constexpr (std::is_lvalue_reference_v<Other>) {
+                slots_[size_].emplace(element);            // copy
+            } else {
+                slots_[size_].emplace(std::move(element)); // move
+            }
+            ++size_;
+        }
     }
 
     // The slot `steps` positions after `index`, wrapping around. N is a

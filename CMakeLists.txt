@@ -27,4 +27,10 @@ add_subdirectory(semana4-imagebuffer/dia1-5)
 
 add_subdirectory(mes2/semana1-templates/dia1-5)
 add_subdirectory(mes2/semana2-cmake/dia1-5)
+# Month 2, Weeks 3-4: as a subproject, ringbuffer leaves its tests, demo
+# and install rules off by default (a project that only uses the library
+# doesn't want them). This repo does want them, so it asks.
+set(RINGBUFFER_BUILD_TESTS ON)
+set(RINGBUFFER_BUILD_EXAMPLES ON)
+set(RINGBUFFER_INSTALL ON)
 add_subdirectory(mes2/semana3-ringbuffer/dia1-5)

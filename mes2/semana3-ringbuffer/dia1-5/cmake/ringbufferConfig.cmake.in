@@ -1,0 +1,11 @@
+# Loaded by find_package(ringbuffer). Generated at install time from
+# cmake/ringbufferConfig.cmake.in.
+#
+# The library has no dependencies of its own (GoogleTest is only for
+# its tests), so this only has to load the exported target.
+
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/ringbufferTargets.cmake")
+
+check_required_components(ringbuffer)

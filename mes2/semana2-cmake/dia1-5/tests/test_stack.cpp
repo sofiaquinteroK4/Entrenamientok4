@@ -49,6 +49,8 @@ using StackTypes = ::testing::Types<int, double, std::string, bool>;
 // "StackTypedTest.StartsEmpty<string>" instead of "...StartsEmpty<2>"
 // (with NO_PRETTY_TYPES in tests/CMakeLists.txt; without it, CMake
 // rewrites the name with the full "std::basic_string<char, ...>").
+// That's with CMake 4.4. Older versions (3.28 to 4.0.3 checked) expect
+// a number there and show a garbled name; the test still runs correctly.
 // (It's also the third argument of TYPED_TEST_SUITE: leaving it out is a
 // C++20 extension that -Wpedantic warns about with Clang.)
 struct StackTypeNames {

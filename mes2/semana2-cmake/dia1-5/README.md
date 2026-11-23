@@ -172,7 +172,9 @@ the same idea (`EXPECT_*` records a failure and keeps going, like
 
 - **`ASSERT_*`**: stops the current test, for preconditions the rest of
   it depends on.
-- **`TYPED_TEST`**: one test body that runs once per type.
+- **`TYPED_TEST`**: one test body that runs once per type (named by a
+  name generator; see the [Month 2, Week 4 README](../../semana3-ringbuffer/dia1-5/README.md#known-limitations)
+  for how CMake versions before 4.4 display those names).
   `StackTypedTest` runs every case with `int`, `double`, `std::string`
   and `bool`; Week 1 needed a separate function per type.
 - **`TEST_P`**: one test body run once per row of a table. Each valid

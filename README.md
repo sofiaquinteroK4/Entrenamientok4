@@ -22,7 +22,7 @@ skip it, add `-DSTACKCALC_BUILD_TESTS=OFF`, or use an installed one with
 | `semana4-imagebuffer/dia1-5/` | Week 4 | Consolidation: `ImageBuffer` (RAII + Rule of 5 + STL), edge-case CTest suite, sanitizers and leak checks | Done |
 | `mes2/semana1-templates/dia1-5/` | Month 2, Week 1 | Template fundamentals: function/class templates, deduction, `constexpr`/`auto`; `Stack<T>` tested with several types | Done |
 | `mes2/semana2-cmake/dia1-5/` | Month 2, Week 2 | A standalone CMake project (`stackcalc`): `include/`/`src/`/`tests/`/`examples/`, library targets, GoogleTest via `FetchContent`/`find_package`; `Stack<T>` + an RPN calculator | Done |
-| `mes2/semana3-ringbuffer/dia1-5/` | Month 2, Week 3 | `RingBuffer<T, N, Policy>`: fixed capacity, wraparound, compile-time overflow policy (reject / overwrite oldest); 36 CTest tests | Done |
+| `mes2/semana3-ringbuffer/dia1-5/` | Month 2, Weeks 3-4 | `RingBuffer<T, N, Policy>`: fixed capacity, wraparound, compile-time overflow policy (reject / overwrite oldest). Week 4 (Month 2 consolidation): overflow/underflow and typed tests, hand-written copy/move after the tests found 3 bugs, install + `find_package`; 140 CTest tests. Its README closes Month 2 | Done |
 
 ## Build and test (whole repo)
 
