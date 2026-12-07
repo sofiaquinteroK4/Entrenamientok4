@@ -33,6 +33,7 @@ README](mes2/semana3-ringbuffer/dia1-5/README.md)).
 | `mes2/semana2-cmake/dia1-5/` | Month 2, Week 2 | A standalone CMake project (`stackcalc`): `include/`/`src/`/`tests/`/`examples/`, library targets, GoogleTest via `FetchContent`/`find_package`; `Stack<T>` + an RPN calculator | Done |
 | `mes2/semana3-ringbuffer/dia1-5/` | Month 2, Weeks 3-4 | `RingBuffer<T, N, Policy>`: fixed capacity, wraparound, compile-time overflow policy (reject / overwrite oldest). Week 4 (Month 2 consolidation): overflow/underflow and typed tests, hand-written copy/move after the tests found 3 bugs, install + `find_package`; 140 CTest tests. Its README closes Month 2 | Done |
 | `mes3/semana1-concurrencia/dia1-5/` | Month 3, Week 1 | Concurrency fundamentals: `std::thread`, `std::mutex` (`lock_guard`/`unique_lock`, deadlocks), `std::condition_variable` (spurious wakeups); `BlockingQueue<T>` for producer-consumer, 1→1 then N→M with validation; checked under ThreadSanitizer | Done |
+| `mes3/semana2-threadsafe-queue/dia1-5/` | Month 3, Week 2 | Thread-safe queue: `std::atomic` (when a mutex isn't needed), then `ThreadSafeQueue<T>` (unbounded, blocking `pop`, `try_pop`, clean shutdown) | Done |
 
 ## Build and test (whole repo)
 
@@ -65,7 +66,7 @@ reported too.
 ```bash
 cmake -S . -B build-tsan -DENABLE_TSAN=ON
 cmake --build build-tsan -j
-ctest --test-dir build-tsan -L mes3-semana1 --output-on-failure
+ctest --test-dir build-tsan -L 'mes3-.*' --output-on-failure
 ```
 
 Reports data races and lock-order inversions as they happen, even when
@@ -118,6 +119,9 @@ where it applies), unlike the library and the tests:
 ./build/mes3/semana1-concurrencia/dia1-5/demo_dia3_condition_variable
 ./build/mes3/semana1-concurrencia/dia1-5/demo_productor_consumidor
 ./build/mes3/semana1-concurrencia/dia1-5/demo_multi_productor_consumidor
+./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia1_atomic         # 'race' for the plain-int counter
+./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia4_stress
+./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia5_shutdown
 ```
 
 ## Note on the environment

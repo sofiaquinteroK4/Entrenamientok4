@@ -51,3 +51,4 @@ set(RINGBUFFER_INSTALL ON CACHE BOOL "Generate install rules and the find_packag
 add_subdirectory(mes2/semana3-ringbuffer/dia1-5)
 
 add_subdirectory(mes3/semana1-concurrencia/dia1-5)
+add_subdirectory(mes3/semana2-threadsafe-queue/dia1-5)
