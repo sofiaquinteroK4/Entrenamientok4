@@ -108,6 +108,7 @@ public:
     // wait for the first, then it finds nothing left to join).
     void shutdown() {
         std::lock_guard<std::mutex> lock(shutdown_mutex_);
+        tasks_.close(); // workers' pop() returns nullopt once drained
         for (std::thread& worker : workers_) {
             if (worker.joinable()) {
                 worker.join();

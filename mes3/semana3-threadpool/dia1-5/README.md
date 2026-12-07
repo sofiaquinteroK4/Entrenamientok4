@@ -100,7 +100,27 @@ and a joinable `std::thread` destroyed without `join()` calls
 ./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia2_workers 4 20    # threads tasks
 ```
 
-DEMO2_OUTPUT
+One run:
+
+```
+pool started with 3 workers
+submitted 9 tasks (submit returned at once: 0 ms)
+
+task | worker
+  0  |   0
+  1  |   1
+  2  |   2
+  3  |   1
+  4  |   0
+  5  |   2
+  6  |   2
+  7  |   0
+  8  |   1
+
+distinct workers used: 3 (pool size 3)
+elapsed: 170 ms (serial would be ~450 ms; 3 in parallel ~150 ms)
+pool destroyed: every worker joined
+```
 
 Only 3 thread ids appear for 9 tasks, so the workers are reused. 9 tasks
 of 50 ms take about 150 ms, not 450, so 3 run at a time. `submit`
@@ -182,7 +202,27 @@ always gets a value.
 ./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia3_futures
 ```
 
-DEMO3_OUTPUT
+One run:
+
+```
+1. Return types
+  int:    49
+  string: hello from a worker
+  void:   finished
+
+2. Arguments
+  by value (sum 1..100): 5050
+  by reference: acc.total = 50 (42 + 8)
+  move-only unique_ptr: 50 (the caller's pointer is now null)
+
+3. Exceptions
+  future.get() rethrew: "task failed"
+  next task after the failure: 81
+
+4. packaged_task + future by hand
+  result.get() = 144 (waits until the task stores it)
+  task destroyed without running: future_error (broken_promise)
+```
 
 ## Day 4 — Simple tasks, checked results
 
@@ -199,12 +239,23 @@ DEMO3_OUTPUT
 2. **1000 tiny tasks, task i returns i²:** every future must hold its
    own task's value (no mix-ups), and the total must match the formula.
 
-DEMO4_OUTPUT
+One run:
+
+```
+1. sum of 1..10000000 in 16 tasks on 4 threads
+   formula n(n+1)/2: 50000005000000
+   std::accumulate:  50000005000000  (31 ms)
+   pool:             50000005000000  (10 ms)  OK
+
+2. 1000 tasks, task i returns i*i
+   futures with the wrong value: 0
+   total: 332833500 (expected 332833500)  OK
+```
 
 The exit code is 0 only if both checks pass, so CTest runs it too.
-The speedup is modest because summing is memory-bound: the threads
-mostly wait for RAM, not for the CPU. And in a Debug build,
-`std::accumulate` isn't optimized either.
+About 3x faster with 4 threads here. Not 4x: summing is memory-bound
+(the threads mostly wait for RAM, not for the CPU), and there's the
+cost of queuing and collecting 16 tasks. Times vary between runs.
 
 ## Day 5 — Correct shutdown
 
@@ -266,7 +317,26 @@ void shutdown() {
 ./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia5_shutdown
 ```
 
-DEMO5_OUTPUT
+One run:
+
+```
+1. 1 worker, 20 tasks of 5 ms queued, then shutdown()
+   done when shutdown() was called: 0, after it returned: 20; every future has its value: true  OK
+
+2. submit() after shutdown()
+   threw: "ThreadPool::submit: the pool is shut down"  OK
+
+3. pool destroyed while a 100 ms task is running
+   task finished before the scope ended: true (111 ms)  OK
+
+4. shutdown() twice, and from 2 threads at once
+   tasks run: 100 of 100, no crash, no hang  OK
+
+5. idle pool of 8: shutdown()
+   joined 8 workers in 146 us  OK
+
+all scenarios OK
+```
 
 ### Tests
 
@@ -292,7 +362,15 @@ test, and the timeout turns that into a failure.
 
 Each bug was injected into a copy of the header, one at a time:
 
-MUTATION_TABLE
+| Bug injected | Caught by |
+| --- | --- |
+| `shutdown()` joins without calling `close()` | All 6 (every pool's destructor hangs; TIMEOUT) |
+| Destructor doesn't call `shutdown()` | All 6 (`std::terminate`: joinable `std::thread` destroyed) |
+| Worker runs one task and exits (`if` instead of `while`) | All 6 |
+| Constructor starts one thread fewer | `pool_submit` (`size()`), `pool_concurrencia` (4 at once), `pool_shutdown`, `pool_demo_shutdown` |
+| Workers stop at `close()` without draining the queue | `pool_concurrencia`, `pool_shutdown`, `pool_demo_workers`, `pool_demo_shutdown` |
+| `shutdown()` without its mutex | `pool_shutdown` (concurrent `shutdown`), `pool_demo_shutdown` |
+| `submit()` ignores a refused push (no exception) | `pool_shutdown`, `pool_demo_shutdown` |
 
 ### ThreadSanitizer
 
