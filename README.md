@@ -34,6 +34,7 @@ README](mes2/semana3-ringbuffer/dia1-5/README.md)).
 | `mes2/semana3-ringbuffer/dia1-5/` | Month 2, Weeks 3-4 | `RingBuffer<T, N, Policy>`: fixed capacity, wraparound, compile-time overflow policy (reject / overwrite oldest). Week 4 (Month 2 consolidation): overflow/underflow and typed tests, hand-written copy/move after the tests found 3 bugs, install + `find_package`; 140 CTest tests. Its README closes Month 2 | Done |
 | `mes3/semana1-concurrencia/dia1-5/` | Month 3, Week 1 | Concurrency fundamentals: `std::thread`, `std::mutex` (`lock_guard`/`unique_lock`, deadlocks), `std::condition_variable` (spurious wakeups); `BlockingQueue<T>` for producer-consumer, 1→1 then N→M with validation; checked under ThreadSanitizer | Done |
 | `mes3/semana2-threadsafe-queue/dia1-5/` | Month 3, Week 2 | Thread-safe queue: `std::atomic` (when a mutex isn't needed), then `ThreadSafeQueue<T>` (unbounded, blocking `pop`, `try_pop`, clean shutdown) | Done |
+| `mes3/semana3-threadpool/dia1-5/` | Month 3, Week 3 | Thread pool skeleton: N workers consuming from Week 2's `ThreadSafeQueue`, `submit` with `std::packaged_task`/`std::future` (values, `void`, exceptions), shutdown that drains and joins | Done |
 
 ## Build and test (whole repo)
 
@@ -122,6 +123,10 @@ where it applies), unlike the library and the tests:
 ./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia1_atomic         # 'race' for the plain-int counter
 ./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia4_stress
 ./build/mes3/semana2-threadsafe-queue/dia1-5/demo_dia5_shutdown
+./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia2_workers
+./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia3_futures
+./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia4_sums
+./build/mes3/semana3-threadpool/dia1-5/pool_demo_dia5_shutdown
 ```
 
 ## Note on the environment
