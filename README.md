@@ -7,9 +7,18 @@ header-only library in `include/`, a demo executable in `examples/` (with
 the teaching prints), and real assertion-based tests in `tests/`, with no
 external frameworks until Month 2, Week 2, which introduces GoogleTest
 through `FetchContent`. Because of that, the first `cmake -S . -B build`
-of a new build directory downloads GoogleTest 1.17.0 (needs network). To
-skip it, add `-DSTACKCALC_BUILD_TESTS=OFF`, or use an installed one with
-`-DSTACKCALC_USE_SYSTEM_GTEST=ON` (see the [Week 2 README](mes2/semana2-cmake/dia1-5/README.md)).
+of a new build directory downloads GoogleTest 1.17.0 (needs network).
+Two projects use it, each with its own prefix, so both have to be told.
+To skip it, turn off both test suites:
+
+```bash
+cmake -S . -B build -DSTACKCALC_BUILD_TESTS=OFF -DRINGBUFFER_BUILD_TESTS=OFF
+```
+
+or use an installed GoogleTest with `-DSTACKCALC_USE_SYSTEM_GTEST=ON
+-DRINGBUFFER_USE_SYSTEM_GTEST=ON` (see the [Month 2 Week 2
+README](mes2/semana2-cmake/dia1-5/README.md) and the [Weeks 3-4
+README](mes2/semana3-ringbuffer/dia1-5/README.md)).
 
 ## Folder -> plan map
 

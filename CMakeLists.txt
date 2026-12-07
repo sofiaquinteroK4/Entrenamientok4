@@ -41,10 +41,13 @@ add_subdirectory(mes2/semana1-templates/dia1-5)
 add_subdirectory(mes2/semana2-cmake/dia1-5)
 # Month 2, Weeks 3-4: as a subproject, ringbuffer leaves its tests, demo
 # and install rules off by default (a project that only uses the library
-# doesn't want them). This repo does want them, so it asks.
-set(RINGBUFFER_BUILD_TESTS ON)
-set(RINGBUFFER_BUILD_EXAMPLES ON)
-set(RINGBUFFER_INSTALL ON)
+# doesn't want them). This repo does want them, so it asks, as cache
+# defaults: a normal set() would hide the cache entry a -D creates, and
+# option() leaves an existing normal variable alone (CMP0077), so
+# -DRINGBUFFER_BUILD_TESTS=OFF from the command line would be ignored.
+set(RINGBUFFER_BUILD_TESTS ON CACHE BOOL "Build the GoogleTest tests in tests/")
+set(RINGBUFFER_BUILD_EXAMPLES ON CACHE BOOL "Build the demo in examples/")
+set(RINGBUFFER_INSTALL ON CACHE BOOL "Generate install rules and the find_package() config")
 add_subdirectory(mes2/semana3-ringbuffer/dia1-5)
 
 add_subdirectory(mes3/semana1-concurrencia/dia1-5)

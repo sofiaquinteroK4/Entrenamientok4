@@ -32,8 +32,9 @@ endif()
 
 # --- Options -----------------------------------------------------------
 # Tests, demo and install rules default to ON only when this is the main
-# project. A parent can still turn them on: set(RINGBUFFER_BUILD_TESTS ON)
-# before add_subdirectory() (the repo's root CMakeLists.txt does).
+# project. A parent can still turn them on with a cache default,
+# set(RINGBUFFER_BUILD_TESTS ON CACHE BOOL "") before add_subdirectory()
+# (the repo's root CMakeLists.txt does), so a -D on the command line wins.
 option(RINGBUFFER_BUILD_TESTS "Build the GoogleTest tests in tests/" ${RINGBUFFER_IS_TOP_LEVEL})
 option(RINGBUFFER_BUILD_EXAMPLES "Build the demo in examples/" ${RINGBUFFER_IS_TOP_LEVEL})
 option(RINGBUFFER_INSTALL "Generate install rules and the find_package() config" ${RINGBUFFER_IS_TOP_LEVEL})
